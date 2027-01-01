@@ -185,8 +185,8 @@ def test_every_message_is_bilingual_and_known_to_the_card():
         assert pl != en and set(re.findall(r"{\w+}", pl)) == set(re.findall(r"{\w+}", en))
         assert not re.search("[ąćęłńóśźż]", en, re.I)
         assert code.count(f'"{key}"') >= 2, f"unused {key}"
-        if not key.startswith("corrupt") and key != "not_on_list":  # the card does not receive these
-            assert len(re.findall(rf"\b{key}:", card)) == 2, f"karta nie zna {key}"
+        if not key.startswith("corrupt") and key not in ("not_on_list", "panel_title"):  # the card does not receive these
+            assert len(re.findall(rf"\b{key}:", card)) == 2, f"the card does not know {key}"
     for key in re.findall(r'KoszykError\("(\w+)"', code):
         assert key in messages.MESSAGES
 

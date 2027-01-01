@@ -19,7 +19,7 @@ _INT_FIELDS = {
     "receipt_retention_days": (0, 365),
     "backup_keep": (1, 60),
 }
-_BOOL_FIELDS = ("ai_enabled", "ai_paste_mode", "show_prices", "ask_price_on_buy", "settings_admin_only")
+_BOOL_FIELDS = ("sidebar_panel", "ai_enabled", "ai_paste_mode", "show_prices", "ask_price_on_buy", "settings_admin_only")
 _ENTITY_FIELDS = ("ai_task_entity", "ai_receipt_entity")
 
 
@@ -71,6 +71,7 @@ class KoszykOptionsFlow(OptionsFlow):
 
         ai_entity = selector.EntitySelector(selector.EntitySelectorConfig(domain="ai_task"))
         schema = vol.Schema({
+            vol.Required("sidebar_panel", default=current["sidebar_panel"]): bool,
             vol.Required("ai_enabled", default=current["ai_enabled"]): bool,
             vol.Optional("ai_task_entity", description={"suggested_value": current["ai_task_entity"]}): ai_entity,
             vol.Optional("ai_receipt_entity", description={"suggested_value": current["ai_receipt_entity"]}): ai_entity,

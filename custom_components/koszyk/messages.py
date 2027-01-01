@@ -45,6 +45,7 @@ MESSAGES: Final[dict[str, tuple[str, str]]] = {
         "Plik `{path}` był uszkodzony. Zachowano go jako `{copy}`, a listę wczytano z: {source}.",
         "The file `{path}` was damaged. It was kept as `{copy}` and the list was loaded from: {source}.",
     ),
+    "panel_title": ("Zakupy", "Shopping"),
     "corrupt_empty": ("pusty stan", "an empty list"),
 }
 

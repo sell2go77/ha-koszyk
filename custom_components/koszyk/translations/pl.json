@@ -22,6 +22,7 @@
       "init": {
         "title": "Ustawienia Koszyka",
         "data": {
+          "sidebar_panel": "Pokazuj „Zakupy” w menu bocznym",
           "ai_enabled": "Włącz AI",
           "ai_task_entity": "Encja AI Task (tekst)",
           "ai_receipt_entity": "Encja AI Task do paragonów (z obsługą obrazów)",

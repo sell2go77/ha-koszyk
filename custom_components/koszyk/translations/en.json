@@ -22,6 +22,7 @@
       "init": {
         "title": "Koszyk settings",
         "data": {
+          "sidebar_panel": "Show “Shopping” in the sidebar",
           "ai_enabled": "Enable AI",
           "ai_task_entity": "AI Task entity (text)",
           "ai_receipt_entity": "AI Task entity for receipts (image support)",

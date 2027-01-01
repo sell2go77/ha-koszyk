@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import Any, Final
 
 DOMAIN: Final = "koszyk"
-VERSION: Final = "1.5.0"
+VERSION: Final = "1.6.0"
 SCHEMA_VERSION: Final = 1
 
 # Files
@@ -17,6 +17,7 @@ RECEIPTS_SUBPATH: Final = "koszyk/paragony"  # relative to the "local" media dir
 # Frontend
 STATIC_URL: Final = "/koszyk_files"
 CARD_FILENAME: Final = "koszyk-card.js"
+PANEL_URL: Final = "koszyk"  # the page in the Home Assistant sidebar
 
 # Events
 EVENT_CHANGED: Final = "koszyk_changed"
@@ -58,6 +59,7 @@ PRICE_SOURCES: Final = ("manual", "history", "receipt")
 CATEGORY_STYLES: Final = ("classic", "tinted", "cards", "accent")
 
 DEFAULT_SETTINGS: Final[dict[str, Any]] = {
+    "sidebar_panel": True,
     "ai_enabled": True,
     "ai_task_entity": None,
     "ai_receipt_entity": None,
@@ -78,6 +80,7 @@ DEFAULT_SETTINGS: Final[dict[str, Any]] = {
 
 # Setting types for validation (without voluptuous, so that the pure modules can be tested without Home Assistant)
 SETTINGS_TYPES: Final[dict[str, tuple[type, ...]]] = {
+    "sidebar_panel": (bool,),
     "ai_enabled": (bool,),
     "ai_task_entity": (str, type(None)),
     "ai_receipt_entity": (str, type(None)),

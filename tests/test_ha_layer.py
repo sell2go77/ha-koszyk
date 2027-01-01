@@ -26,7 +26,7 @@ class Unauthorized(HomeAssistantError):
 def ha(monkeypatch):
     """Returns (the __init__ module, the coordinator module) loaded from the real files."""
     for name in ("voluptuous", "homeassistant", "homeassistant.components", "homeassistant.components.frontend",
-                 "homeassistant.components.http", "homeassistant.config_entries", "homeassistant.const",
+                 "homeassistant.components.http", "homeassistant.components.panel_custom", "homeassistant.config_entries", "homeassistant.const",
                  "homeassistant.core", "homeassistant.exceptions", "homeassistant.helpers",
                  "homeassistant.helpers.event", "homeassistant.util"):
         monkeypatch.setitem(sys.modules, name, MagicMock())
@@ -164,3 +164,34 @@ def test_currency_comes_from_ha_only_on_a_new_install(ha, created, expected):
     except TypeError:
         pass  # the rest of the startup (background tasks) is not needed here
     assert c.state["settings"]["currency"] == expected
+
+
+def test_sidebar_page_added_once_hidden_and_shown_again(ha):
+    init, _ = ha
+    init.async_register_panel = AsyncMock()
+    init.async_panel_exists, init.async_remove_panel = MagicMock(return_value=False), MagicMock()
+    hass = SimpleNamespace(data={"koszyk": {"card_url": "/card.js?v=1"}}, config=SimpleNamespace(language="pl"))
+    sync = lambda show: asyncio.run(init._async_sync_panel(hass, show))  # noqa: E731
+
+    sync(False)
+    init.async_remove_panel.assert_not_called()
+    sync(True), sync(True)
+    init.async_register_panel.assert_awaited_once()
+    args, kwargs = init.async_register_panel.await_args
+    assert args[1:] == ("koszyk", "koszyk-panel") and (kwargs["sidebar_title"], kwargs["module_url"]) == ("Zakupy", "/card.js?v=1")
+    sync(False)
+    init.async_remove_panel.assert_called_once_with(hass, "koszyk")
+    hass.config.language = "de"
+    sync(True)
+    assert init.async_register_panel.await_args.kwargs["sidebar_title"] == "Shopping"
+
+
+def test_sidebar_page_does_not_replace_a_foreign_one(ha):
+    init, _ = ha
+    init.async_register_panel = AsyncMock()
+    init.async_panel_exists, init.async_remove_panel = MagicMock(return_value=True), MagicMock()
+    hass = SimpleNamespace(data={"koszyk": {"card_url": "x"}}, config=SimpleNamespace(language="en"))
+    asyncio.run(init._async_sync_panel(hass, True))
+    asyncio.run(init._async_sync_panel(hass, False))
+    init.async_register_panel.assert_not_awaited()
+    init.async_remove_panel.assert_not_called()

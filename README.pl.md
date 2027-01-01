@@ -28,19 +28,18 @@ Najważniejsze funkcje:
 3. **Ustawienia → Urządzenia i usługi → Dodaj integrację → Koszyk.**
    W kreatorze możesz wskazać istniejącą listę (np. `todo.shopping_list`). Otwarte pozycje zostaną
    jednorazowo **skopiowane** do Koszyka. Lista źródłowa nie zostanie zmieniona.
-4. Dodaj kartę do dashboardu. Najlepiej jako osobny widok w trybie **Panel**:
 
-   ```yaml
-   - title: Koszyk
-     path: koszyk
-     icon: mdi:cart
-     type: panel
-     cards:
-       - type: custom:koszyk-card
-   ```
+To wszystko: w menu po lewej pojawia się pozycja **Zakupy**, gotowa do użycia. Możesz ją ukryć w Koszyku:
+**⋯ → Ustawienia → Pokazuj „Zakupy” w menu bocznym**.
 
-   Nie trzeba ręcznie dodawać zasobu JS: integracja rejestruje plik karty sama
-   (`/koszyk_files/koszyk-card.js`, z parametrem wersji, który omija cache przeglądarki).
+Opcjonalnie możesz dodać kartę także do własnego panelu. Wybierz ją z listy kart (**Koszyk**) albo wklej kod:
+
+```yaml
+type: custom:koszyk-card
+```
+
+Karta wygląda najlepiej w widoku typu **Panel**. Nie trzeba ręcznie dodawać zasobu JS. Jeśli zaraz po instalacji karty
+nie ma na liście, odśwież stronę w przeglądarce.
 
 ## Koszyk offline (aplikacja na telefon)
 

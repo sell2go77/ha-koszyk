@@ -32,22 +32,20 @@ the type *Integration*. You need an administrator account and a GitHub connectio
 **Manually:** copy `custom_components/koszyk` to `<config>/custom_components/koszyk` and restart Home Assistant.
 <!-- ha-marketplace:exclude-end -->
 
-After installing:
+After installing, go to **Settings → Devices & services → Add integration → Koszyk**. You can copy open items from an existing
+to-do list; the original list is not changed.
 
-1. **Settings → Devices & services → Add integration → Koszyk.** You can copy open items from an existing
-   to-do list. The original list is not changed.
-2. Add the card, preferably as a separate **Panel** view:
+That is all: **Shopping** appears in the sidebar and is ready to use. To hide it, open **⋯ → Settings** in Koszyk and turn off
+*Show "Shopping" in the sidebar*.
 
-   ```yaml
-   - title: Shopping
-     path: koszyk
-     icon: mdi:cart
-     type: panel
-     cards:
-       - type: custom:koszyk-card
-   ```
+Optional: you can also put the card on your own dashboard. Add a card, choose **Koszyk**, or use this code:
 
-   The integration registers the card file itself, so you do not need to add a resource.
+```yaml
+type: custom:koszyk-card
+```
+
+The card looks best in a view of the type **Panel**. You do not need to add a resource. If the card is not on the list right
+after installing, reload the page in the browser.
 
 ## Language
 

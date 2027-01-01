@@ -8,16 +8,17 @@ from typing import Any
 
 import voluptuous as vol
 
-from homeassistant.components.frontend import add_extra_js_url
+from homeassistant.components.frontend import add_extra_js_url, async_panel_exists, async_remove_panel
 from homeassistant.components.http import StaticPathConfig
+from homeassistant.components.panel_custom import async_register_panel
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import EVENT_HOMEASSISTANT_STOP, Platform
-from homeassistant.core import Event, HomeAssistant, ServiceCall, ServiceResponse, SupportsResponse
+from homeassistant.core import Event, HomeAssistant, ServiceCall, ServiceResponse, SupportsResponse, callback
 from homeassistant.exceptions import HomeAssistantError, Unauthorized
 from homeassistant.helpers import config_validation as cv
 
 from . import core, messages
-from .const import CARD_FILENAME, DOMAIN, QTY_MAX, STATIC_URL, UNITS, VERSION
+from .const import CARD_FILENAME, DOMAIN, PANEL_URL, QTY_MAX, STATIC_URL, UNITS, VERSION
 from .coordinator import KoszykCoordinator, KoszykError
 from .http import ReceiptUploadView
 from .parser import ParsedItem
@@ -61,10 +62,27 @@ async def async_setup(hass: HomeAssistant, config: dict[str, Any]) -> bool:
         StaticPathConfig(f"{STATIC_URL}/app", str(app_dir), cache_headers=False),
     ])
     mtime = int(await hass.async_add_executor_job(lambda: card.stat().st_mtime))
-    add_extra_js_url(hass, f"{url}?v={VERSION}-{mtime}")
+    hass.data[DOMAIN]["card_url"] = f"{url}?v={VERSION}-{mtime}"
+    add_extra_js_url(hass, hass.data[DOMAIN]["card_url"])
     async_register_websocket(hass)
     hass.http.register_view(ReceiptUploadView())
     return True
+
+
+async def _async_sync_panel(hass: HomeAssistant, show: bool) -> None:
+    """Shows or hides the shopping list in the sidebar, so that no dashboard has to be built by hand."""
+    data = hass.data[DOMAIN]
+    if show and not data.get("panel"):
+        if async_panel_exists(hass, PANEL_URL):
+            _LOGGER.warning("The sidebar page /%s is already used by something else, not adding the shopping list", PANEL_URL)
+            return
+        data["panel"] = True
+        await async_register_panel(
+            hass, PANEL_URL, "koszyk-panel", sidebar_title=_text(hass, "panel_title"), sidebar_icon="mdi:cart",
+            module_url=data["card_url"], handle_safe_area=True,
+        )
+    elif not show and data.pop("panel", False):
+        async_remove_panel(hass, PANEL_URL)
 
 
 async def _user_name(hass: HomeAssistant, call: ServiceCall) -> str | None:
@@ -108,6 +126,15 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     _register_services(hass)
 
+    await _async_sync_panel(hass, coordinator.settings["sidebar_panel"])
+
+    @callback
+    def _on_change(*_args: Any) -> None:
+        if coordinator.settings["sidebar_panel"] != bool(hass.data[DOMAIN].get("panel")):
+            entry.async_create_task(hass, _async_sync_panel(hass, coordinator.settings["sidebar_panel"]))
+
+    entry.async_on_unload(coordinator.async_add_listener(_on_change))
+
     source = entry.data.get("import_from")
     if source and not entry.data.get("imported"):
         try:
@@ -124,6 +151,7 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     if unloaded:
         coordinator: KoszykCoordinator = hass.data[DOMAIN].pop("coordinator")
         await coordinator.async_unload()
+        await _async_sync_panel(hass, False)
         for service in SERVICE_SCHEMAS:
             hass.services.async_remove(DOMAIN, service)
     return unloaded

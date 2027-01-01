@@ -10,7 +10,7 @@
  *  - User data only through textContent / DOM nodes (never innerHTML).
  */
 
-const CARD_VERSION = "1.5.0";
+const CARD_VERSION = "1.6.0";
 
 const STRINGS_PL = {
   addPlaceholder: "Dodaj produkt",
@@ -182,7 +182,9 @@ const STRINGS_PL = {
   language: "Język",
   cardDescription: "Lista zakupów z kategoriami, pamięcią produktów i cenami (integracja Koszyk).",
   units: {},
+  openSidebar: "Otwórz menu boczne",
   settingLabels: {
+    sidebar_panel: "Pokazuj „Zakupy” w menu bocznym",
     ai_enabled: "Włącz AI",
     ai_paste_mode: "AI jako domyślny tryb wklejania",
     ai_timeout_s: "Limit czasu AI (s)",
@@ -401,7 +403,9 @@ const STRINGS_EN = {
   language: "Language",
   cardDescription: "Shopping list with categories, product memory and prices (Koszyk integration).",
   units: { szt: "pcs", opak: "pack" },
+  openSidebar: "Open the sidebar",
   settingLabels: {
+    sidebar_panel: "Show “Shopping” in the sidebar",
     ai_enabled: "Enable AI",
     ai_paste_mode: "AI as the default paste mode",
     ai_timeout_s: "AI timeout (s)",
@@ -565,6 +569,7 @@ const STYLE = `
 :host { display: block; }
 ha-card { overflow: hidden; display: flex; flex-direction: column; position: relative; }
 :host([panel]) ha-card { height: calc(100vh - var(--header-height, 56px) - env(safe-area-inset-top, 0px)); border-radius: 0; }
+:host([fill]) ha-card { height: 100%; border: 0; }
 .wrap { display: flex; flex-direction: column; min-height: 0; flex: 1; }
 .hdr { padding: 6px 12px 0; order: 1; }
 :host([dock-top]) .hdr { order: 3; }
@@ -2493,7 +2498,7 @@ class KoszykCard extends HTMLElement {
       inp.addEventListener("input", () => { s[key] = parseInt(inp.value, 10) || 0; });
       body.push(h("label", { class: "field" }, h("span", { text: L[key] }), inp));
     };
-    ["ai_enabled", "ai_paste_mode", "show_prices", "ask_price_on_buy", "settings_admin_only"].forEach(bool);
+    ["sidebar_panel", "ai_enabled", "ai_paste_mode", "show_prices", "ask_price_on_buy", "settings_admin_only"].forEach(bool);
     ["ai_timeout_s", "recent_badge_days", "auto_finish_hours", "receipt_retention_days", "backup_keep"].forEach(num);
     const sort = h("select", null, h("option", { value: "alpha", text: STRINGS.sortAlpha, selected: s.sort_within_category === "alpha" }),
       h("option", { value: "added", text: STRINGS.sortAdded, selected: s.sort_within_category === "added" }));
@@ -2697,8 +2702,55 @@ class KoszykCard extends HTMLElement {
   }
 }
 
+/* ------------------------------------------------------------------ page in the Home Assistant sidebar */
+
+const PANEL_STYLE = `
+:host { display: flex; flex-direction: column; height: 100vh; height: 100dvh; box-sizing: border-box;
+  padding: var(--safe-area-inset-top, env(safe-area-inset-top, 0px)) var(--safe-area-content-inset-right, 0px) 0 var(--safe-area-content-inset-left, 0px); background: var(--app-header-background-color, var(--primary-color)); }
+header { display: flex; align-items: center; gap: 8px; flex: none; height: var(--header-height, 56px); padding: 0 12px; box-sizing: border-box;
+  color: var(--app-header-text-color, #fff); border-bottom: var(--app-header-border-bottom, none); font-size: 20px; }
+button { display: none; width: 40px; height: 40px; padding: 8px; border: 0; background: none; color: inherit; cursor: pointer; }
+:host([menu]) button { display: block; }
+koszyk-card { flex: 1; min-height: 0; background: var(--card-background-color, #fff); }
+`;
+
+class KoszykPanel extends HTMLElement {
+  constructor() {
+    super();
+    this._menu = h("button", { type: "button", onclick: () => this.dispatchEvent(new Event("hass-toggle-menu", { bubbles: true, composed: true })) },
+      icon("mdi:menu"));
+    this._title = h("span");
+    this._card = document.createElement("koszyk-card");
+    this._card.setConfig({});
+    this._card.isPanel = true;
+    this._card.toggleAttribute("fill", true);
+    this.attachShadow({ mode: "open" }).append(h("style", { text: PANEL_STYLE }), h("header", null, this._menu, this._title), this._card);
+  }
+
+  set hass(hass) {
+    this._hass = hass;
+    this._card.hass = hass;
+    this._update();
+  }
+
+  set narrow(value) {
+    this._narrow = value;
+    this._update();
+  }
+
+  set panel(panel) {
+    this._title.textContent = (panel && panel.title) || "Koszyk";
+  }
+
+  _update() {
+    this.toggleAttribute("menu", !!this._narrow || !!(this._hass && this._hass.dockedSidebar === "always_hidden"));
+    this._menu.setAttribute("aria-label", STRINGS.openSidebar);
+  }
+}
+
 if (!customElements.get("koszyk-card")) {
   customElements.define("koszyk-card", KoszykCard);
+  customElements.define("koszyk-panel", KoszykPanel);
   window.customCards = window.customCards || [];
   window.customCards.push({
     type: "koszyk-card",
