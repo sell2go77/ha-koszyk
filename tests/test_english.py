@@ -123,6 +123,8 @@ def test_catalog_and_stock_know_translations(s, cat):
     ("ibuprofen", "apteka"), ("batteries", "dom"), ("ground coffee", "kawa_herbata"), ("red wine", "alkohol"), ("salmon fillet", "ryby"),
     ("pumpkin seeds", "slodycze"), ("coffee filters", "papier"), ("milk chocolate", "slodycze"), ("orange juice", "napoje"),
     ("salad", "garmazerka"), ("sweet potatoes", "warzywa_owoce"), ("washing powder", "chemia"), ("baking powder", "pieczenie"),
+    ("kabanos sausages", "mieso_wedliny"), ("hot dog buns", "pieczywo"), ("raspberry jam", "sniadaniowe"), ("grape juice", "napoje"),
+    ("tomato soup", "garmazerka"), ("frozen pizza", "mrozonki"), ("strawberry yogurt", "nabial"), ("garlic sauce", "przyprawy"),
 ])
 def test_english_categories(cat, name, expected):
     assert cat.categorize_or_default(name, []).category_id == expected

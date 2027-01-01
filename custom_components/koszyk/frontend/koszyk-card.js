@@ -10,7 +10,7 @@
  *  - User data only through textContent / DOM nodes (never innerHTML).
  */
 
-const CARD_VERSION = "1.6.0";
+const CARD_VERSION = "1.6.1";
 
 const STRINGS_PL = {
   addPlaceholder: "Dodaj produkt",

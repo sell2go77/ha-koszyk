@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import Any, Final
 
 DOMAIN: Final = "koszyk"
-VERSION: Final = "1.6.0"
+VERSION: Final = "1.6.1"
 SCHEMA_VERSION: Final = 1
 
 # Files
