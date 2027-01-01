@@ -1,0 +1,168 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Koszyk",
+        "description": "Lista zakupów z kategoriami, pamięcią produktów i cenami. Dane w /config/koszyk/koszyk.json.",
+        "data": {
+          "import_from": "Zaimportuj pozycje z istniejącej listy (opcjonalnie)"
+        },
+        "data_description": {
+          "import_from": "Jednorazowo kopiuje pozycje „do zrobienia”. Oryginalna lista pozostaje bez zmian."
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "Koszyk jest już skonfigurowany.",
+      "single_instance_allowed": "Koszyk jest już skonfigurowany."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Ustawienia Koszyka",
+        "data": {
+          "ai_enabled": "Włącz AI",
+          "ai_task_entity": "Encja AI Task (tekst)",
+          "ai_receipt_entity": "Encja AI Task do paragonów (z obsługą obrazów)",
+          "ai_timeout_s": "Limit czasu AI (s)",
+          "ai_paste_mode": "AI jako domyślny tryb wklejania",
+          "recent_badge_days": "Etykieta „kupione X dni temu” do (dni)",
+          "sort_within_category": "Sortowanie w kategorii",
+          "show_prices": "Pokazuj ceny",
+          "ask_price_on_buy": "Pytaj o cenę przy odhaczaniu",
+          "auto_finish_hours": "Automatycznie kończ zakupy po (h bez aktywności, 0 = wył.)",
+          "currency": "Waluta",
+          "receipt_retention_days": "Przechowuj zdjęcia paragonów (dni, 0 = usuń po zatwierdzeniu)",
+          "backup_keep": "Liczba backupów",
+          "settings_admin_only": "Ustawienia i kategorie tylko dla administratorów"
+        },
+        "data_description": {
+          "ai_receipt_entity": "Przy providerze chmurowym zdjęcie paragonu trafia do tego providera.",
+          "ai_task_entity": "Puste = encja preferowana w ustawieniach AI Task w Home Assistant."
+        }
+      }
+    },
+    "abort": {
+      "not_loaded": "Integracja nie jest załadowana."
+    }
+  },
+  "selector": {
+    "sort_within_category": {
+      "options": {
+        "alpha": "Alfabetycznie",
+        "added": "Wg kolejności dodania"
+      }
+    },
+    "unit": {
+      "options": {
+        "szt": "szt",
+        "kg": "kg",
+        "g": "g",
+        "dag": "dag",
+        "l": "l",
+        "ml": "ml",
+        "opak": "opak"
+      }
+    }
+  },
+  "services": {
+    "add_item": {
+      "name": "Dodaj produkt",
+      "description": "Dodaje pojedynczą pozycję do listy Koszyk.",
+      "fields": {
+        "name": {
+          "name": "Nazwa",
+          "description": "Nazwa produktu."
+        },
+        "qty": {
+          "name": "Ilość",
+          "description": "Ilość."
+        },
+        "unit": {
+          "name": "Jednostka",
+          "description": "szt, kg, g, dag, l, ml, opak."
+        },
+        "note": {
+          "name": "Notatka",
+          "description": "Dodatkowa uwaga."
+        },
+        "category_id": {
+          "name": "Kategoria",
+          "description": "Identyfikator kategorii, np. nabial."
+        },
+        "added_by": {
+          "name": "Dodane przez",
+          "description": "Kto dodał produkt."
+        }
+      }
+    },
+    "import_text": {
+      "name": "Importuj listę",
+      "description": "Dodaje wiele produktów z tekstu bez podglądu.",
+      "fields": {
+        "text": {
+          "name": "Tekst",
+          "description": "Lista produktów (linie, przecinki, średniki)."
+        },
+        "use_ai": {
+          "name": "Użyj AI",
+          "description": "Rozdzielanie przez AI, gdy dostępne."
+        },
+        "added_by": {
+          "name": "Dodane przez",
+          "description": "Kto przysłał listę."
+        }
+      }
+    },
+    "mark_bought": {
+      "name": "Oznacz jako kupione",
+      "description": "Przenosi produkt do „Kupione”.",
+      "fields": {
+        "name": {
+          "name": "Nazwa",
+          "description": "Nazwa produktu na liście."
+        },
+        "item_id": {
+          "name": "ID pozycji",
+          "description": "Identyfikator pozycji."
+        }
+      }
+    },
+    "finish_shopping": {
+      "name": "Zakończ zakupy",
+      "description": "Zapisuje zakupy w historii i czyści „Kupione”.",
+      "fields": {
+        "store": {
+          "name": "Sklep",
+          "description": "Nazwa sklepu (opcjonalnie)."
+        }
+      }
+    },
+    "recategorize": {
+      "name": "Przelicz kategorie",
+      "description": "Ponownie kategoryzuje produkty (nigdy nie zmienia wyborów użytkownika).",
+      "fields": {
+        "include_ai": {
+          "name": "Także kategorie od AI",
+          "description": "Przelicz również produkty skategoryzowane przez AI."
+        }
+      }
+    },
+    "reload": {
+      "name": "Przeładuj plik",
+      "description": "Wczytuje ponownie koszyk.json po ręcznej edycji.",
+      "fields": {}
+    },
+    "import_receipt": {
+      "name": "Importuj paragon",
+      "description": "Odczytuje paragon z pliku w mediach Home Assistant (wymaga AI).",
+      "fields": {
+        "media_content_id": {
+          "name": "Plik",
+          "description": "Identyfikator media-source pliku."
+        }
+      }
+    }
+  }
+}

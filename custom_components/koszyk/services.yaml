@@ -1,0 +1,79 @@
+add_item:
+  fields:
+    name:
+      required: true
+      example: "milk"
+      selector:
+        text:
+    qty:
+      example: 2
+      selector:
+        number:
+          min: 0.001
+          max: 10000
+          step: any
+          mode: box
+    unit:
+      selector:
+        select:
+          translation_key: unit
+          options: ["szt", "kg", "g", "dag", "l", "ml", "opak"]
+    note:
+      selector:
+        text:
+    category_id:
+      example: "nabial"
+      selector:
+        text:
+    added_by:
+      selector:
+        text:
+
+import_text:
+  fields:
+    text:
+      required: true
+      example: "milk, 2 bread, 10 pcs eggs"
+      selector:
+        text:
+          multiline: true
+    use_ai:
+      selector:
+        boolean:
+    added_by:
+      selector:
+        text:
+
+mark_bought:
+  fields:
+    name:
+      example: "milk"
+      selector:
+        text:
+    item_id:
+      selector:
+        text:
+
+finish_shopping:
+  fields:
+    store:
+      example: "Lidl"
+      selector:
+        text:
+
+recategorize:
+  fields:
+    include_ai:
+      default: true
+      selector:
+        boolean:
+
+reload:
+
+import_receipt:
+  fields:
+    media_content_id:
+      required: true
+      example: "media-source://media_source/local/receipt.jpg"
+      selector:
+        text:

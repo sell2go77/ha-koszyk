@@ -1,0 +1,58 @@
+name: Validate
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install pytest voluptuous aiohttp
+      - run: python -m pytest -q tests
+
+  hassfest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: home-assistant/actions/hassfest@master
+
+  marketplace:
+    # The action can only check public repositories.
+    if: ${{ !github.event.repository.private }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: hacs/action@main
+        with:
+          category: integration
+
+  install:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install playwright websockets
+      - name: Start a fresh Home Assistant
+        run: |
+          mkdir -p "$RUNNER_TEMP/config/custom_components"
+          cp -r custom_components/koszyk "$RUNNER_TEMP/config/custom_components/"
+          docker run -d --name ha -p 127.0.0.1:8123:8123 -v "$RUNNER_TEMP/config:/config" ghcr.io/home-assistant/home-assistant:stable
+      - run: python tests/install_check.py http://127.0.0.1:8123
+      - if: always()
+        run: docker logs ha 2>&1 | grep -iE "koszyk|error" | tail -40
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screens
+          path: install-*.png

@@ -1,0 +1,168 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Koszyk",
+        "description": "Shopping list with categories, product memory and prices. Data in /config/koszyk/koszyk.json.",
+        "data": {
+          "import_from": "Import items from an existing list (optional)"
+        },
+        "data_description": {
+          "import_from": "One-time copy of open items. The original list is not changed."
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "Koszyk is already configured.",
+      "single_instance_allowed": "Koszyk is already configured."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Koszyk settings",
+        "data": {
+          "ai_enabled": "Enable AI",
+          "ai_task_entity": "AI Task entity (text)",
+          "ai_receipt_entity": "AI Task entity for receipts (image support)",
+          "ai_timeout_s": "AI timeout (s)",
+          "ai_paste_mode": "AI as default paste mode",
+          "recent_badge_days": "\"Bought X days ago\" label up to (days)",
+          "sort_within_category": "Sorting within category",
+          "show_prices": "Show prices",
+          "ask_price_on_buy": "Ask for price when checking off",
+          "auto_finish_hours": "Auto-finish shopping after (h of inactivity, 0 = off)",
+          "currency": "Currency",
+          "receipt_retention_days": "Keep receipt images (days, 0 = delete after confirmation)",
+          "backup_keep": "Number of backups",
+          "settings_admin_only": "Settings and categories for administrators only"
+        },
+        "data_description": {
+          "ai_receipt_entity": "With a cloud provider the receipt image is sent to that provider.",
+          "ai_task_entity": "Empty = the preferred entity from Home Assistant AI Task settings."
+        }
+      }
+    },
+    "abort": {
+      "not_loaded": "The integration is not loaded."
+    }
+  },
+  "selector": {
+    "sort_within_category": {
+      "options": {
+        "alpha": "Alphabetical",
+        "added": "By order added"
+      }
+    },
+    "unit": {
+      "options": {
+        "szt": "pcs",
+        "kg": "kg",
+        "g": "g",
+        "dag": "dag",
+        "l": "l",
+        "ml": "ml",
+        "opak": "pack"
+      }
+    }
+  },
+  "services": {
+    "add_item": {
+      "name": "Add item",
+      "description": "Adds a single item to the Koszyk list.",
+      "fields": {
+        "name": {
+          "name": "Name",
+          "description": "Product name."
+        },
+        "qty": {
+          "name": "Quantity",
+          "description": "Quantity."
+        },
+        "unit": {
+          "name": "Unit",
+          "description": "Unit of the quantity."
+        },
+        "note": {
+          "name": "Note",
+          "description": "Additional note."
+        },
+        "category_id": {
+          "name": "Category",
+          "description": "Category id, e.g. nabial (dairy). Empty = picked automatically."
+        },
+        "added_by": {
+          "name": "Added by",
+          "description": "Who added the item."
+        }
+      }
+    },
+    "import_text": {
+      "name": "Import list",
+      "description": "Adds many items from text without preview.",
+      "fields": {
+        "text": {
+          "name": "Text",
+          "description": "Items (lines, commas, semicolons)."
+        },
+        "use_ai": {
+          "name": "Use AI",
+          "description": "Split with AI when available."
+        },
+        "added_by": {
+          "name": "Added by",
+          "description": "Who sent the list."
+        }
+      }
+    },
+    "mark_bought": {
+      "name": "Mark as bought",
+      "description": "Moves an item to \"Bought\".",
+      "fields": {
+        "name": {
+          "name": "Name",
+          "description": "Item name on the list."
+        },
+        "item_id": {
+          "name": "Item ID",
+          "description": "Item identifier."
+        }
+      }
+    },
+    "finish_shopping": {
+      "name": "Finish shopping",
+      "description": "Saves the trip to history and clears \"Bought\".",
+      "fields": {
+        "store": {
+          "name": "Store",
+          "description": "Store name (optional)."
+        }
+      }
+    },
+    "recategorize": {
+      "name": "Recalculate categories",
+      "description": "Re-categorizes products (never changes user choices).",
+      "fields": {
+        "include_ai": {
+          "name": "Include AI categories",
+          "description": "Also recalculate AI-categorized products."
+        }
+      }
+    },
+    "reload": {
+      "name": "Reload file",
+      "description": "Reloads koszyk.json after a manual edit.",
+      "fields": {}
+    },
+    "import_receipt": {
+      "name": "Import receipt",
+      "description": "Reads a receipt from a Home Assistant media file (requires AI).",
+      "fields": {
+        "media_content_id": {
+          "name": "File",
+          "description": "Media-source identifier of the file."
+        }
+      }
+    }
+  }
+}
